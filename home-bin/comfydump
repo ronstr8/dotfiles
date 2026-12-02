@@ -1,0 +1,19 @@
+#!/bin/bash
+# comfydump @files
+# 	Dump the most often changed settings for the given files, used to reproduce them.
+
+JQ=<<EOT
+EOT
+
+for fn in "$@" ; do
+	echo "##### $fn" >&2
+	exiftool -Prompt -b "$fn" | jq '
+		{
+		  seed:      [.. | .seed?      // empty],
+		  text:      [.. | .text?      // empty],
+		  unet_name: [.. | .unet_name? // empty],
+		  lora_name: [.. | .lora_name? // empty]
+		}
+	'
+done
+
